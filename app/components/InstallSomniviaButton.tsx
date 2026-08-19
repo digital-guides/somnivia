@@ -22,7 +22,7 @@ export function InstallSomniviaButton() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [isIosSafari, setIsIosSafari] = useState(false);
   const [isInstalled, setIsInstalled] = useState(true);
-  const [showIosHelp, setShowIosHelp] = useState(false);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const helpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function InstallSomniviaButton() {
     };
     const handleInstalled = () => {
       setInstallPrompt(null);
-      setShowIosHelp(false);
+      setShowInstallHelp(false);
       setIsInstalled(true);
     };
 
@@ -73,14 +73,12 @@ export function InstallSomniviaButton() {
       return;
     }
 
-    if (isIosSafari) {
-      setShowIosHelp(true);
-      if (helpTimer.current) clearTimeout(helpTimer.current);
-      helpTimer.current = setTimeout(() => setShowIosHelp(false), 9000);
-    }
+    setShowInstallHelp(true);
+    if (helpTimer.current) clearTimeout(helpTimer.current);
+    helpTimer.current = setTimeout(() => setShowInstallHelp(false), 9000);
   };
 
-  if (isInstalled || (!installPrompt && !isIosSafari)) return null;
+  if (isInstalled) return null;
 
   return (
     <div className="install-control">
@@ -88,14 +86,16 @@ export function InstallSomniviaButton() {
         type="button"
         className="install-button"
         onClick={handleInstall}
-        aria-describedby={showIosHelp ? "ios-install-help" : undefined}
+        aria-describedby={showInstallHelp ? "install-help" : undefined}
       >
         <Download aria-hidden="true" />
         Instalar Somnivia
       </button>
-      {showIosHelp ? (
-        <p className="install-help" id="ios-install-help" role="status">
-          En Safari, toca Compartir y luego “Añadir a pantalla de inicio”.
+      {showInstallHelp ? (
+        <p className="install-help" id="install-help" role="status">
+          {isIosSafari
+            ? "En Safari, toca Compartir y luego “Añadir a pantalla de inicio”."
+            : "Abre el menú de tu navegador y selecciona “Instalar aplicación” o “Añadir a pantalla de inicio”."}
         </p>
       ) : null}
     </div>
